@@ -22,6 +22,12 @@ const port = Number(process.env.PORT || 3000);
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://preview.invalid');
+    // Even when serving a production dist/, a local review never enables the email form.
+    if (url.pathname === '/email-route.json' && ['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ formId: null }));
+      return;
+    }
     if (url.pathname.startsWith('/api/')) {
       const method = req.method || 'GET';
       const request = new Request('http://preview.invalid' + url.pathname + url.search, {

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "parcel build index.html engineering-brief.html --dist-dir dist --no-source-maps",
+    "postbuild": "node scripts/write-email-route.mjs",
     "prestart": "npm run build",
     "start": "node server/preview.mjs",
     "watch": "parcel watch index.html engineering-brief.html --dist-dir dist --no-hmr",

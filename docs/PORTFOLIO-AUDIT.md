@@ -44,7 +44,7 @@ These links pin the reviewed revisions. The public case-study links follow the p
 2. **State ownership on each flagship project.** Add one sentence with the exact component you personally designed, dates/team context if verified, and a PR or commit that shows the change. Employment history, clients, years in role, and team leadership were not invented here.
 3. **Publish one reproducible evaluation before adding more projects.** Start with VisionOps or SAGE. Include the dataset/fixture and its limitations, environment/commit, command, baseline, result, and one counterexample. A table template: `revision | inputs/hardware | baseline | metric | result | failure example`. Leave results blank until measured.
 4. **Walk through the demos as a new visitor.** On a phone and in a clean browser, check cold start, auth, empty data and failure recovery. Provide a short real screen recording or fixture path for gated/sleeping demos. The generated project stills are editorial art, not evidence that a live deployment worked.
-5. **Finish contact and application materials.** Configure the private intake destinations in [the runbook](CONTACT-AGENT.md), test delivery with your own opted-in WhatsApp account, and add a verified CV or professional contact address when ready. Use the printable brief in the meantime.
+5. **Finish contact and application materials.** Follow [the email setup](CONTACT-AGENT.md) and verify one test in the receiving inbox. WhatsApp is a separate, optional integration. Add a verified CV when ready; use the printable brief in the meantime.
 
 ## Checks for this portfolio
 
@@ -52,4 +52,4 @@ These links pin the reviewed revisions. The public case-study links follow the p
 - Playwright exercises all five case studies, four demos/one source-only case, role filters, contact draft/edit/reset, mobile navigation, focus restoration, reduced motion and no-JS source access.
 - Browser inspection at desktop, laptop, tablet and phone sizes; the Earth shader loaded, and the narrower layouts did not produce horizontal overflow. The print stylesheet produced a single A4 page in the Chromium preview.
 - Automated axe checks on the landing page, project dialog, contact dialog and engineering brief found no violations in the tested WCAG 2 A/AA, WCAG 2.1 AA and best-practice rules. This is not a claim of a full manual accessibility certification.
-- **Not tested live:** receiving a PSTN call, Postmark forwarding, paid model calls, Meta template approval, final WhatsApp delivery, or the remote demo runtimes. Those need configured accounts or external service access.
+- **Not tested live:** Formspree inbox delivery, receiving a PSTN call, Postmark forwarding, paid model calls, Meta template approval, final WhatsApp delivery, or the remote demo runtimes. Those need configured accounts or external service access.

@@ -1,36 +1,72 @@
+import { formspreeAction } from './formspree.js';
+
 const $ = (id) => document.getElementById(id);
+async function readConfig(path) {
+  const res = await fetch(path, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(4500),
+  });
+  if (!res.ok) throw Error('Configuration unavailable');
+  return res.json();
+}
+
 export function initContact(openDialog) {
   const desk = $('contact-dialog'),
+    emailForm = $('email-form'),
+    message = $('email-message'),
     form = $('handoff-form'),
     result = $('handoff-result'),
     brief = $('brief-input'),
     reply = $('reply-input');
   const pickers = [...desk.querySelectorAll('[data-channel]')];
+  const offline = document.documentElement.hasAttribute('data-offline-preview');
   let channel = 'email',
+    emailAction = null,
     channels = { email: null, voice: null },
+    checking = false,
     statusKnown = true,
     requestId = 0;
   const drafts = { email: { text: '', reply: '' }, voice: { text: '', reply: '' } };
   function render() {
     const phone = channel === 'voice';
     const address = channels[channel];
+    const directEmail = !checking && !phone && !!emailAction;
     pickers.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.channel === channel)));
-    $('channel-state').textContent = address ? 'CHANNEL CONNECTED' : 'PREVIEW MODE';
-    $('channel-state').classList.toggle('connected', !!address);
-    $('channel-description').textContent = address
-      ? phone
+    const badge = $('channel-state'),
+      description = $('channel-description');
+    badge.classList.toggle('connected', !checking && !!(directEmail || address));
+    if (checking) {
+      badge.textContent = 'CHECKING CHANNEL';
+      description.textContent = 'Checking contact options…';
+    } else if (directEmail) {
+      badge.textContent = 'EMAIL FORM';
+      description.textContent = 'Formspree will show the result on the next page.';
+    } else if (address) {
+      badge.textContent = 'CHANNEL CONNECTED';
+      description.textContent = phone
         ? 'Call the automated receptionist. It will ask for your name, a callback detail, and a brief for David.'
-        : 'Email your brief to the intake inbox. It may be summarized by AI; your reply address and a message excerpt are forwarded privately to David on WhatsApp. Please leave out sensitive information.'
-      : (statusKnown
+        : 'Email your brief to the intake inbox. It may be summarized by AI; your reply address and a message excerpt are forwarded privately to David on WhatsApp. Please leave out sensitive information.';
+    } else {
+      badge.textContent = 'PREVIEW MODE';
+      description.textContent =
+        (statusKnown
           ? `The ${phone ? 'phone line' : 'email inbox'} is not connected yet.`
           : 'Live channel status is unavailable.') +
-        ' Try a sample handoff below; nothing is sent or stored.';
+        ' Try a sample below; nothing is sent or stored.';
+    }
     const link = $('channel-link');
-    link.hidden = !address;
-    if (address) {
+    link.hidden = checking || directEmail || !address;
+    if (!link.hidden) {
       link.href = (phone ? 'tel:' : 'mailto:') + address;
       link.textContent = (phone ? 'Call ' : 'Email ') + address;
     } else link.removeAttribute('href');
+    emailForm.hidden = !directEmail;
+    if (directEmail) emailForm.action = emailAction;
+    else emailForm.removeAttribute('action');
+    $('sample-desk').hidden = checking || directEmail;
+    $('preview-label').textContent =
+      !phone && !address ? 'Preview email' : 'Preview WhatsApp handoff';
     $('brief-label').textContent = phone ? 'Sample call transcript' : 'Sample email';
     brief.placeholder = phone
       ? 'What would you tell the assistant on a call?'
@@ -40,17 +76,19 @@ export function initContact(openDialog) {
     reply.placeholder = phone ? 'International phone number' : 'you@example.com';
   }
   async function load() {
-    // A downloaded review copy has no server and must never attempt a live handoff.
-    if (document.documentElement.hasAttribute('data-offline-preview')) return;
+    if (offline) return render();
     const id = ++requestId;
+    checking = true;
+    render();
     try {
-      const res = await fetch('/api/contact', {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(4500),
-      });
-      if (!res.ok) throw Error();
-      const config = await res.json();
+      if (channel === 'email') {
+        // A static production asset: inbox delivery must not depend on a Function or WhatsApp.
+        const config = await readConfig('/email-route.json').catch(() => null);
+        if (id !== requestId) return;
+        emailAction = formspreeAction(config?.formId);
+        if (emailAction) return;
+      }
+      const config = await readConfig('/api/contact');
       if (id !== requestId) return;
       channels = {
         voice: /^\+[1-9]\d{7,14}$/.test(config.voice) ? config.voice : null,
@@ -61,30 +99,49 @@ export function initContact(openDialog) {
       if (id !== requestId) return;
       channels = { voice: null, email: null };
       statusKnown = false;
+    } finally {
+      if (id === requestId) {
+        checking = false;
+        render();
+      }
     }
-    render();
   }
   document.querySelectorAll('[data-contact-open]').forEach((link) =>
     link.addEventListener('click', (event) => {
       if (!desk.showModal) return;
       event.preventDefault();
       openDialog(desk);
-      render();
       load();
     }),
   );
   pickers.forEach((button) =>
     button.addEventListener('click', () => {
+      if (channel === button.dataset.channel) return;
       drafts[channel] = { text: brief.value, reply: reply.value };
       channel = button.dataset.channel;
-      render();
       brief.value = drafts[channel].text;
       reply.value = drafts[channel].reply;
       brief.setCustomValidity('');
       form.hidden = false;
       result.hidden = true;
+      load();
     }),
   );
+  // Only this separate, explicitly configured form makes a real submission. Native POST lets
+  // the provider handle its spam challenge, errors and confirmation without tracking scripts.
+  emailForm.addEventListener('submit', (event) => {
+    if (emailForm.hidden || !emailAction || !desk.open || offline) {
+      event.preventDefault();
+      return;
+    }
+    message.value = message.value.trim();
+    if (message.value.length < 10) {
+      event.preventDefault();
+      message.setCustomValidity('Please enter at least 10 characters after trimming spaces.');
+      message.reportValidity();
+    }
+  });
+  message.addEventListener('input', () => message.setCustomValidity(''));
   $('sample-brief').addEventListener('click', () => {
     brief.setCustomValidity('');
     brief.value =
@@ -125,6 +182,12 @@ export function initContact(openDialog) {
   });
   desk.addEventListener('close', () => {
     requestId++;
+    checking = false;
+    emailAction = null;
+    emailForm.reset();
+    emailForm.hidden = true;
+    emailForm.removeAttribute('action');
+    message.setCustomValidity('');
     form.reset();
     brief.setCustomValidity('');
     form.hidden = false;

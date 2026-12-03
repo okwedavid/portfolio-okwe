@@ -1,4 +1,4 @@
-import { formspreeAction } from './formspree.js';
+import { formspreeAction, submitEmail } from './formspree.js';
 
 const $ = (id) => document.getElementById(id);
 async function readConfig(path) {
@@ -14,6 +14,9 @@ async function readConfig(path) {
 export function initContact(openDialog) {
   const desk = $('contact-dialog'),
     emailForm = $('email-form'),
+    sendButton = $('email-send'),
+    feedback = $('email-feedback'),
+    confirmation = $('email-confirmation'),
     message = $('email-message'),
     form = $('handoff-form'),
     result = $('handoff-result'),
@@ -36,12 +39,13 @@ export function initContact(openDialog) {
     const badge = $('channel-state'),
       description = $('channel-description');
     badge.classList.toggle('connected', !checking && !!(directEmail || address));
+    description.hidden = directEmail;
     if (checking) {
       badge.textContent = 'CHECKING CHANNEL';
       description.textContent = 'Checking contact options…';
     } else if (directEmail) {
       badge.textContent = 'EMAIL FORM';
-      description.textContent = 'Formspree will show the result on the next page.';
+      description.textContent = '';
     } else if (address) {
       badge.textContent = 'CHANNEL CONNECTED';
       description.textContent = phone
@@ -62,8 +66,6 @@ export function initContact(openDialog) {
       link.textContent = (phone ? 'Call ' : 'Email ') + address;
     } else link.removeAttribute('href');
     emailForm.hidden = !directEmail;
-    if (directEmail) emailForm.action = emailAction;
-    else emailForm.removeAttribute('action');
     $('sample-desk').hidden = checking || directEmail;
     $('preview-label').textContent =
       !phone && !address ? 'Preview email' : 'Preview WhatsApp handoff';
@@ -110,6 +112,7 @@ export function initContact(openDialog) {
     link.addEventListener('click', (event) => {
       if (!desk.showModal) return;
       event.preventDefault();
+      confirmation.hidden = true;
       openDialog(desk);
       load();
     }),
@@ -127,18 +130,42 @@ export function initContact(openDialog) {
       load();
     }),
   );
-  // Only this separate, explicitly configured form makes a real submission. Native POST lets
-  // the provider handle its spam challenge, errors and confirmation without tracking scripts.
-  emailForm.addEventListener('submit', (event) => {
-    if (emailForm.hidden || !emailAction || !desk.open || offline) {
-      event.preventDefault();
-      return;
-    }
+  function setSending(busy) {
+    sendButton.disabled = busy;
+    message.readOnly = busy;
+    $('email-reply').readOnly = busy;
+    pickers.forEach((button) => {
+      button.disabled = busy;
+    });
+  }
+  function showFeedback(text) {
+    feedback.textContent = text;
+    feedback.hidden = !text;
+  }
+  emailForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (sendButton.disabled || emailForm.hidden || !emailAction || !desk.open || offline) return;
     message.value = message.value.trim();
     if (message.value.length < 10) {
-      event.preventDefault();
       message.setCustomValidity('Please enter at least 10 characters after trimming spaces.');
       message.reportValidity();
+      return;
+    }
+    const id = requestId;
+    setSending(true);
+    showFeedback('Sending…');
+    try {
+      await submitEmail(emailAction, new FormData(emailForm));
+      // A late response must not move a visitor who already dismissed or reopened the desk.
+      if (id === requestId && desk.open) desk.close('email-submitted');
+    } catch {
+      if (id === requestId && desk.open) {
+        showFeedback(
+          'Your submission could not be confirmed. Your draft is still here. Please try again later.',
+        );
+      }
+    } finally {
+      if (id === requestId) setSending(false);
     }
   });
   message.addEventListener('input', () => message.setCustomValidity(''));
@@ -186,7 +213,8 @@ export function initContact(openDialog) {
     emailAction = null;
     emailForm.reset();
     emailForm.hidden = true;
-    emailForm.removeAttribute('action');
+    setSending(false);
+    showFeedback('');
     message.setCustomValidity('');
     form.reset();
     brief.setCustomValidity('');
@@ -197,5 +225,12 @@ export function initContact(openDialog) {
     drafts.voice = { text: '', reply: '' };
     $('handoff-text').textContent = '';
     $('copy-status').textContent = '';
+    if (desk.returnValue === 'email-submitted') {
+      desk.returnValue = '';
+      confirmation.hidden = false;
+      history.replaceState(history.state, '', '#overview');
+      $('overview').scrollIntoView();
+      confirmation.focus({ preventScroll: true });
+    }
   });
 }

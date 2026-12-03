@@ -169,6 +169,15 @@
                 <svg class="icon tiny"><use href="#i-ne" /></svg
               ></a>
             </div>
+            <p
+              class="email-confirmation"
+              id="email-confirmation"
+              role="status"
+              tabindex="-1"
+              hidden
+            >
+              Thank you. Your message was submitted.
+            </p>
             <div class="location">
               <svg class="icon"><use href="#i-pin" /></svg>Nigeria <span class="slash">/</span>
               <span>Open to remote</span><span class="slash">/</span
@@ -770,7 +779,7 @@
             </p>
             <a class="btn primary" id="channel-link" hidden></a>
           </div>
-          <form class="handoff-form" id="email-form" method="post" target="_top" hidden>
+          <form class="handoff-form" id="email-form" method="post" hidden>
             <label for="email-reply">Your email</label>
             <input
               id="email-reply"
@@ -793,13 +802,10 @@
             <label hidden
               >Leave this field empty<input name="_gotcha" tabindex="-1" autocomplete="off"
             /></label>
-            <p class="privacy-note">
-              Formspree sends your message and reply address to my inbox. Please leave out sensitive
-              information.
-            </p>
-            <button type="submit" class="btn primary">
+            <button id="email-send" type="submit" class="btn primary">
               Send message <svg class="icon"><use href="#i-right" /></svg>
             </button>
+            <p class="privacy-note" id="email-feedback" role="status" hidden></p>
           </form>
           <div id="sample-desk">
             <form class="handoff-form" id="handoff-form">

@@ -8,13 +8,13 @@ const csp = readFileSync(new URL('../../netlify.toml', import.meta.url), 'utf8')
 const routeFile = '**/email-route.json';
 const publicId = 'testform';
 
-async function openDesk(page) {
-  await page.goto('/');
+async function openDesk(page, path = '/') {
+  await page.goto(path);
   await page.getByRole('link', { name: 'Let’s talk' }).click();
   return page.getByRole('dialog', { name: 'Contact desk.' });
 }
 
-test('email-only form validates, then posts to the fixed form under the deployment CSP without any agent call', async ({
+test('email validates, submits once in the background under the deployment CSP, and returns to Overview', async ({
   page,
 }) => {
   const agentCalls = [],
@@ -31,18 +31,27 @@ test('email-only form validates, then posts to the fixed form under the deployme
       headers: { ...response.headers(), 'Content-Security-Policy': csp },
     });
   });
-  await page.route('https://formspree.io/**', (route) => {
+  const receipt = Promise.withResolvers();
+  await page.route('https://formspree.io/**', async (route) => {
     const req = route.request();
     submissions.push([
       req.method(),
       req.url(),
+      req.isNavigationRequest(),
+      req.headers().accept,
       Object.fromEntries(new URLSearchParams(req.postData())),
     ]);
-    return route.fulfill({ contentType: 'text/html', body: '<h1>Mock form confirmation</h1>' });
+    await receipt.promise;
+    return route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: { next: 'https://formspree.io/thanks' },
+    });
   });
-  const desk = await openDesk(page);
+  const desk = await openDesk(page, '/#contact');
   const send = desk.getByRole('button', { name: 'Send message' });
   await expect(send).toBeVisible();
+  await expect(desk.locator('#channel-description')).toBeHidden();
+  await expect(desk.getByText(/Formspree/i)).toHaveCount(0);
   await expect(desk.getByText(/WhatsApp/)).toBeHidden();
   await expect(desk.getByRole('button', { name: 'Use an example' })).toHaveCount(0);
   await desk.getByLabel('Your email').fill('not-an-email');
@@ -56,11 +65,20 @@ test('email-only form validates, then posts to the fixed form under the deployme
   const brief = 'Can we discuss a dashboard project?';
   await desk.getByLabel('Message', { exact: true }).fill(brief);
   await send.click();
-  await expect(page.getByRole('heading', { name: 'Mock form confirmation' })).toBeVisible();
+  await expect(send).toBeDisabled();
+  await expect(desk.getByText('Sending…')).toBeVisible();
+  await desk.locator('#email-form').evaluate((form) => form.requestSubmit());
+  receipt.resolve();
+  await expect(page).toHaveURL('http://127.0.0.1:3000/#overview');
+  await expect(desk).not.toBeVisible();
+  await expect(page.locator('#overview')).toBeInViewport();
+  await expect(page.getByText('Thank you. Your message was submitted.')).toBeFocused();
   expect(submissions).toEqual([
     [
       'POST',
       `https://formspree.io/f/${publicId}`,
+      false,
+      'application/json',
       {
         email: 'visitor@example.invalid',
         message: brief,
@@ -69,6 +87,76 @@ test('email-only form validates, then posts to the fixed form under the deployme
     ],
   ]);
   expect(agentCalls).toEqual([]);
+});
+
+for (const [scenario, response] of [
+  ['rejected submission', { status: 422, json: { error: 'Formspree rejected this request.' } }],
+  [
+    'unexpected HTML response',
+    { contentType: 'text/html', body: '<h1>Formspree verification</h1>' },
+  ],
+  ['hosted redirect', { status: 303, headers: { Location: 'https://formspree.io/thanks' } }],
+  ['network error', null],
+]) {
+  test(`${scenario} keeps the visitor and their draft on the portfolio`, async ({ page }) => {
+    await page.route(routeFile, (route) => route.fulfill({ json: { formId: publicId } }));
+    const requests = [];
+    await page.route('https://formspree.io/**', (route) => {
+      requests.push(route.request().url());
+      return response
+        ? route.fulfill({
+            ...response,
+            headers: { 'Access-Control-Allow-Origin': '*', ...response.headers },
+          })
+        : route.abort();
+    });
+    const desk = await openDesk(page, '/#contact');
+    await desk.getByLabel('Your email').fill('visitor@example.invalid');
+    const message = desk.getByLabel('Message', { exact: true });
+    await message.fill('Please tell me about the project.');
+    const send = desk.getByRole('button', { name: 'Send message' });
+    await send.click();
+    await expect(desk.locator('#email-feedback')).toContainText(
+      'Your submission could not be confirmed.',
+    );
+    await expect(desk.getByText(/Formspree/i)).toHaveCount(0);
+    await expect(message).toHaveValue('Please tell me about the project.');
+    await expect(desk.getByLabel('Your email')).toHaveValue('visitor@example.invalid');
+    await expect(send).toBeEnabled();
+    await expect(page).toHaveURL('http://127.0.0.1:3000/#contact');
+    await expect(page.locator('#email-confirmation')).toBeHidden();
+    expect(requests).toEqual([`https://formspree.io/f/${publicId}`]);
+  });
+}
+
+test('a late receipt cannot close a newly opened draft or redirect the visitor', async ({
+  page,
+}) => {
+  await page.route(routeFile, (route) => route.fulfill({ json: { formId: publicId } }));
+  const receipt = Promise.withResolvers();
+  await page.route('https://formspree.io/**', async (route) => {
+    await receipt.promise;
+    await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
+  });
+  const desk = await openDesk(page, '/#contact');
+  await desk.getByLabel('Your email').fill('visitor@example.invalid');
+  await desk.getByLabel('Message', { exact: true }).fill('The first project inquiry.');
+  await desk.getByRole('button', { name: 'Send message' }).click();
+  await expect(desk.getByText('Sending…')).toBeVisible();
+  await desk.getByRole('button', { name: 'Close contact desk' }).click();
+  await page.getByRole('link', { name: 'Let’s talk' }).click();
+  const message = desk.getByLabel('Message', { exact: true });
+  await message.fill('A separate, new draft.');
+  const finished = page.waitForEvent(
+    'requestfinished',
+    (r) => r.url() === `https://formspree.io/f/${publicId}`,
+  );
+  receipt.resolve();
+  await finished;
+  await expect(message).toBeVisible();
+  await expect(message).toHaveValue('A separate, new draft.');
+  await expect(page).toHaveURL('http://127.0.0.1:3000/#contact');
+  await expect(page.locator('#email-confirmation')).toBeHidden();
 });
 
 test('switching to phone cannot post an email, and closing clears the unsent email draft', async ({

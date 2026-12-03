@@ -53,8 +53,9 @@ test('preview handoff stays local: example, edit, phone, reset; no POST', async 
   await page.getByRole('link', { name: 'Let’s talk' }).click();
   const desk = page.getByRole('dialog', { name: 'Contact desk.' });
   await expect(desk.getByText('PREVIEW MODE', { exact: true })).toBeVisible();
+  await expect(desk.getByRole('button', { name: 'Send message' })).toHaveCount(0);
   await desk.getByRole('button', { name: 'Use an example' }).click();
-  await desk.getByRole('button', { name: 'Preview WhatsApp handoff' }).click();
+  await desk.getByRole('button', { name: 'Preview email' }).click();
   await expect(page.locator('#handoff-text')).toContainText('alex@example.com');
   await expect(desk.getByText('HANDOFF PREVIEW · NOT SENT')).toBeVisible();
   await desk.getByRole('button', { name: 'Edit brief' }).click();

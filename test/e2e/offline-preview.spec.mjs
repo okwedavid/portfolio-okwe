@@ -26,6 +26,8 @@ test('downloaded phone preview opens from a file without the gateway or any HTTP
   await page.getByRole('button', { name: 'Close case study' }).click();
   await page.getByRole('link', { name: 'Let’s talk' }).click();
   await expect(page.getByText('PREVIEW MODE', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send message' })).toHaveCount(0);
+  await expect(page.locator('#email-form')).not.toHaveAttribute('action', /.+/);
   await page.getByRole('button', { name: 'Close contact desk' }).click();
   await page.getByRole('link', { name: 'Engineering brief', exact: true }).first().click();
   await expect(page.locator('.brief-projects article:visible')).toHaveCount(5);

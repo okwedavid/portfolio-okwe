@@ -1,8 +1,18 @@
-# Enable the phone/email → WhatsApp contact agent
+# Portfolio email setup
 
-**Default: off.** All phone numbers and real credentials are blank. `npm start` is intentionally a no-delivery preview, even if your shell contains production keys. To try the experience today, open **Let’s talk**, pick **Email intake** or **Phone intake**, use an example, then **Preview WhatsApp handoff**. This local example is not model-generated and is never posted. Closing the desk clears the draft.
+## Receive website messages in your inbox (no Netlify Pro)
 
-## What goes live
+1. The public form ID is already set as `FORMSPREE_FORM_ID` under `[context.production.environment]` in [`netlify.toml`](../netlify.toml). No Netlify dashboard variable is required. Manage the receiving address and complete any inbox verification in [Formspree](https://formspree.io/). Leave `ENABLE_LIVE_INTAKE` off; email delivery does not use Netlify Forms or WhatsApp.
+2. Deploy this revision to **production** using the existing `npm run build` command and `dist` publish directory. The build writes `/email-route.json` with only the public ID. Local builds and Netlify branch/PR previews leave it blank, even if the variable is set.
+3. Open **Let’s talk → Email intake → Send message** on the live site. Submit a short, identifiable test using a reply address you control. Complete any spam check, then confirm the test in **both** Formspree’s submissions dashboard **and** your receiving inbox (check Spam). A confirmation page alone does not prove email delivery.
+
+To change forms, replace the ID in `netlify.toml` with the part **after `/f/`** in your new public form URL and redeploy. To turn it off, set the value to `""` and redeploy; disable the form in Formspree to stop it accepting submissions immediately. Formspree’s free plan has a monthly submission limit.
+
+**Seeing “Preview email” instead of “Send message”?** `npm start`, offline copies and non-production deploys deliberately never send. On production, open `/email-route.json`: a nonempty `formId` should match your dashboard. If it is `null` or missing, check the build variable and redeploy. If Formspree received the submission but mail is missing, check the configured recipient, verification, spam and plan limits rather than changing Netlify notification settings.
+
+## Optional: forward calls or inbound mail to WhatsApp later
+
+Skip the rest of this guide for email-only delivery. The separate WhatsApp agent is **off by default**. Its local example is never posted. In **Phone intake**, use an example, then **Preview WhatsApp handoff** to see it without connecting anything. Closing the desk clears the draft.
 
 ```text
 Incoming call → signed Twilio webhook → disclosure → speech gather → short transcript ┐
@@ -28,11 +38,11 @@ Copy the names from [`.env.example`](../.env.example) into Netlify’s **server-
 | `TWILIO_CONTENT_SID` | An approved WhatsApp Content template SID (`HX…`) with exactly the three fields below. This is the normal production path. |
 | `ALLOW_SESSION_MESSAGES` | `false` normally. Set `true` with an empty template SID **only** to test within an open WhatsApp customer-service window. |
 | `PUBLIC_VOICE_NUMBER` | The voice-capable Twilio number visitors can call. Leave empty to disable calls. |
-| `PUBLIC_INBOUND_EMAIL` | The address or alias that actually routes to your Postmark inbound stream. Leave empty to disable email. |
+| `PUBLIC_INBOUND_EMAIL` | The address or alias that actually routes to your Postmark inbound stream. Leave empty to disable Postmark-to-WhatsApp forwarding. |
 | `POSTMARK_WEBHOOK_USER`, `POSTMARK_WEBHOOK_PASSWORD` | A dedicated username and random URL-safe password (at least 24 characters). This is **not** your mailbox password. |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Optional server-only summarization key and a Chat Completions-compatible model (`gpt-4o-mini` by default). Set a provider budget. |
 
-You can enable one inbound channel without the other. Both require a valid WhatsApp sender, owner destination, and template or explicitly enabled session mode. After changing function environment variables, redeploy to apply the settings.
+You can enable one inbound channel without the other. Both agent channels (not the Formspree form) require a valid WhatsApp sender, owner destination, and template or explicitly enabled session mode. After changing function environment variables, redeploy to apply the settings.
 
 ## 2. Set up the WhatsApp destination first
 
@@ -49,7 +59,7 @@ All routes fix the `To` address on the server. The website, email body, caller a
 3. In the number’s voice configuration, set **A call comes in → Webhook → HTTP POST → `https://<your-site>/api/voice`**. Use the same scheme and host as `PUBLIC_SITE_URL`, with no trailing slash or URL shortener. The handler generates the speech callback URL.
 4. A caller hears the automated-intake and WhatsApp disclosure before the speech prompt. A silent call gets one retry, then ends without a notification. The assistant gives a confirmation only after the message is accepted by Twilio; an uncertain handoff gets a different spoken response.
 
-## 4. Connect inbound email
+## 4. Connect inbound email to WhatsApp (Postmark only)
 
 1. Create a Postmark inbound message stream. Use its inbound address, route a dedicated domain/subdomain according to Postmark’s instructions, **or forward a dedicated alias** to that address. This does not require giving the app access to your personal inbox.
 2. Set `PUBLIC_INBOUND_EMAIL` to the address visitors should use. Set the private webhook username/password in the function environment.
@@ -59,7 +69,7 @@ All routes fix the `To` address on the server. The website, email body, caller a
 ## 5. Acceptance test (real providers; only after opt-in)
 
 1. Set `ENABLE_LIVE_INTAKE=true` in staging and redeploy. Open `https://<your-site>/api/contact`. It should return exactly two keys: `voice` and `email`, containing only the **public** configured addresses or `null`. Never the private WhatsApp number or keys.
-2. In **Let’s talk**, the configured channel should change from **Preview mode** to **Channel connected** with a `tel:` or `mailto:` action. The example form stays local; it is **not** a web-to-WhatsApp send endpoint.
+2. For this agent-only check, leave `FORMSPREE_FORM_ID` empty. In **Let’s talk**, the configured channel should change from **Preview mode** to **Channel connected** with a `tel:` or `mailto:` action. The example form stays local; it is **not** a web-to-WhatsApp send endpoint.
 3. Call the public line yourself. Leave a synthetic message such as “This is a test inquiry about a dashboard project; reply by email.” Expect one `Phone` handoff on your selected WhatsApp account. A silent test call should create none.
 4. Send a short, plain-text email with a unique test subject to the public alias. Expect one `Email` handoff with the correct reply address and brief. Use Postmark’s retry for the **same MessageID**; a completed handoff must not be sent a second time.
 5. Confirm **final delivery on the phone and in Twilio Messaging Logs**. API acceptance/queueing is not delivery. Inspect Postmark activity and Twilio’s call debugger if a message is missing. A successful local test or a `200` from the configuration endpoint is not an end-to-end delivery test.
@@ -79,4 +89,4 @@ All routes fix the `To` address on the server. The website, email body, caller a
 
 The receipt store `portfolio-intake-receipts` keeps only hashed event keys, timestamps, state and accepted provider SIDs. The app does not log transcripts, addresses, auth headers or model prompts. Providers and WhatsApp may retain message contents under their own settings; review their retention policies, local privacy requirements and notices before enabling live intake. Limit access to the owner account. Review old receipts periodically; keep them past the provider replay window (deleting one permits a later replay). Inspect Postmark spam filtering and set provider spend alerts/limits before publishing public contact endpoints.
 
-**Off switch:** set `ENABLE_LIVE_INTAKE=false` and redeploy, disable the provider webhooks and revoke/rotate credentials if needed. The portfolio and local sample desk continue to work.
+**WhatsApp off switch:** set `ENABLE_LIVE_INTAKE=false` and redeploy, disable the provider webhooks and revoke/rotate credentials if needed. The portfolio and local sample desk continue to work.

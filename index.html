@@ -751,13 +751,10 @@
       <div class="dialog-scroll">
         <div class="dialog-body">
           <p class="eyebrow">
-            <svg class="icon"><use href="#i-signal" /></svg>CONTACT / INTAKE AGENT
+            <svg class="icon"><use href="#i-signal" /></svg>CONTACT / INQUIRIES
           </p>
           <h2 id="desk-title">Contact desk<span class="mint">.</span></h2>
-          <p class="dialog-lead">
-            A short brief is all it takes. My assistant turns calls and emails into a private
-            WhatsApp handoff.
-          </p>
+          <p class="dialog-lead">Tell me about your project or role and how I can reach you.</p>
           <div class="channel-picker" role="group" aria-label="Intake channel">
             <button data-channel="email" aria-pressed="true">
               <svg class="icon"><use href="#i-mail" /></svg>Email intake</button
@@ -766,48 +763,83 @@
             </button>
           </div>
           <div class="channel-info">
-            <span class="channel-badge" id="channel-state">PREVIEW MODE</span>
+            <span class="channel-badge" id="channel-state" role="status">PREVIEW MODE</span>
             <p id="channel-description">
               The email inbox is not connected yet. Try a sample handoff below; nothing is sent or
               stored.
             </p>
             <a class="btn primary" id="channel-link" hidden></a>
           </div>
-          <form class="handoff-form" id="handoff-form">
-            <div class="field-head">
-              <label for="brief-input" id="brief-label">Sample email</label
-              ><button type="button" id="sample-brief" class="plain-link">Use an example</button>
-            </div>
+          <form class="handoff-form" id="email-form" method="post" target="_top" hidden>
+            <label for="email-reply">Your email</label>
+            <input
+              id="email-reply"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+            />
+            <label for="email-message">Message</label>
             <textarea
-              id="brief-input"
-              rows="3"
+              id="email-message"
+              name="message"
+              rows="4"
               minlength="10"
               maxlength="1200"
               required
               placeholder="Tell me about the project or role you have in mind…"
-            ></textarea
-            ><label for="reply-input" id="reply-label">Reply address <span>(optional)</span></label
-            ><input
-              id="reply-input"
-              type="email"
-              maxlength="160"
-              placeholder="you@example.com"
-              autocomplete="off"
-            /><button type="submit" class="btn secondary">
-              Preview WhatsApp handoff <svg class="icon"><use href="#i-right" /></svg>
+            ></textarea>
+            <label hidden
+              >Leave this field empty<input name="_gotcha" tabindex="-1" autocomplete="off"
+            /></label>
+            <p class="privacy-note">
+              Formspree sends your message and reply address to my inbox. Please leave out sensitive
+              information.
+            </p>
+            <button type="submit" class="btn primary">
+              Send message <svg class="icon"><use href="#i-right" /></svg>
             </button>
-            <p class="privacy-note">Local preview only. No AI call, storage, or delivery.</p>
           </form>
-          <div id="handoff-result" class="handoff-result" hidden>
-            <p class="eyebrow"><i class="status-dot"></i>HANDOFF PREVIEW · NOT SENT</p>
-            <p id="handoff-text" tabindex="-1"></p>
-            <div class="actions">
-              <button class="btn secondary" id="edit-brief">Edit brief</button
-              ><button class="btn secondary" id="copy-brief">
-                <svg class="icon"><use href="#i-copy" /></svg>Copy text
+          <div id="sample-desk">
+            <form class="handoff-form" id="handoff-form">
+              <div class="field-head">
+                <label for="brief-input" id="brief-label">Sample email</label
+                ><button type="button" id="sample-brief" class="plain-link">Use an example</button>
+              </div>
+              <textarea
+                id="brief-input"
+                rows="3"
+                minlength="10"
+                maxlength="1200"
+                required
+                placeholder="Tell me about the project or role you have in mind…"
+              ></textarea
+              ><label for="reply-input" id="reply-label"
+                >Reply address <span>(optional)</span></label
+              ><input
+                id="reply-input"
+                type="email"
+                maxlength="160"
+                placeholder="you@example.com"
+                autocomplete="off"
+              /><button type="submit" class="btn secondary">
+                <span id="preview-label">Preview email</span>
+                <svg class="icon"><use href="#i-right" /></svg>
               </button>
+              <p class="privacy-note">Local preview only. No AI call, storage, or delivery.</p>
+            </form>
+            <div id="handoff-result" class="handoff-result" hidden>
+              <p class="eyebrow"><i class="status-dot"></i>HANDOFF PREVIEW · NOT SENT</p>
+              <p id="handoff-text" tabindex="-1"></p>
+              <div class="actions">
+                <button class="btn secondary" id="edit-brief">Edit brief</button
+                ><button class="btn secondary" id="copy-brief">
+                  <svg class="icon"><use href="#i-copy" /></svg>Copy text
+                </button>
+              </div>
+              <p class="privacy-note" id="copy-status" role="status"></p>
             </div>
-            <p class="privacy-note" id="copy-status" role="status"></p>
           </div>
           <div class="desk-foot">
             <span>Prefer a direct connection?</span

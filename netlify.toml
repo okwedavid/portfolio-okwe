@@ -4,6 +4,9 @@
   functions = "netlify/functions"
 [build.environment]
   NODE_VERSION = "22"
+[context.production.environment]
+  # Public Formspree form ID, not a credential. Never enable sending in deploy previews.
+  FORMSPREE_FORM_ID = "xqpbzqdl"
 [functions]
   node_bundler = "esbuild"
 [[headers]]
@@ -12,4 +15,4 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https://formspree.io"

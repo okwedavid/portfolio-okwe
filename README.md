@@ -37,7 +37,7 @@ With dependencies installed, run `npm run preview:offline` to generate `preview-
 | Semantic HTML, Sass, Parcel | Dart Sass replaces native `node-sass`; Parcel compiles SCSS directly | One reproducible build; no checked-in generated CSS or missing `live-server` command. |
 | Static frontend | Small vanilla JS modules, WebGL/Canvas, native dialogs, local fonts and WebP art | Interactive Earth, filterable 3D-style projects and keyboard-accessible case studies without a frontend framework or 3D engine. |
 | Netlify-compatible hosting | Node-based Netlify Function and same-origin local preview | Private webhook secrets never enter the client bundle. Publish `dist`, not the repo root. |
-| Static site | Native email form → Formspree free tier → owner’s inbox | No Netlify Forms, serverless function, WhatsApp, or client-side API key is needed for email. |
+| Static site | Background email submission → Formspree free tier → owner’s inbox | No Netlify Forms, serverless function, WhatsApp, or client-side API key is needed for email. |
 | — | Optional Twilio Voice + WhatsApp, Postmark inbound, optional OpenAI summarization, server-only `html-to-text` | Take an actual call or inbound email, normalize the brief, notify a single configured owner. No always-on server or public send endpoint. |
 | — | Netlify Blobs, Node test runner, Playwright, opt-in GitHub Actions recipe | Atomic duplicate suppression, provider-failure tests, and repeatable browser checks. |
 
@@ -57,7 +57,7 @@ With dependencies installed, run `npm run preview:offline` to generate `preview-
 
 **Appearance:** edit `.contact-panel` in `sass/_landing.scss`, the contact desk and form in `sass/_dialogs.scss`, and the `--mint`/text tokens in `sass/_base.scss`. No account or credential is required for styling.
 
-**Email to your inbox (no Netlify Pro):** The public Formspree ID is already set for production in [`netlify.toml`](netlify.toml); no dashboard variable is needed. After a production deploy, **Let’s talk → Email intake → Send message** submits directly to Formspree. Manage the receiving inbox in Formspree. See the [inbox test and how to change the form](docs/CONTACT-AGENT.md). Local and PR previews never send.
+**Email to your inbox (no Netlify Pro):** The public Formspree ID is already set for production in [`netlify.toml`](netlify.toml); no dashboard variable is needed. After a production deploy, **Let’s talk → Email intake → Send message** submits in the background. An accepted submission closes the dialog and returns to Overview; an unconfirmed submission leaves the draft in place. Visitors stay on the portfolio in either case. Manage the receiving inbox in Formspree. See the [inbox test and how to change the form](docs/CONTACT-AGENT.md). Local and PR previews never send.
 
 **WhatsApp (optional, separate):** Leave `ENABLE_LIVE_INTAKE=false` for email-only use. If you want to forward calls or inbound Postmark mail later, deploy `netlify/functions/` and follow the optional agent steps in the same runbook. `GET /api/contact` configures only those legacy channels.
 

@@ -4,6 +4,9 @@
   functions = "netlify/functions"
 [build.environment]
   NODE_VERSION = "22"
+[context.production.environment]
+  # Public Formspree form ID, not a credential. Never enable sending in deploy previews.
+  FORMSPREE_FORM_ID = "xqpbzqdl"
 [functions]
   node_bundler = "esbuild"
 [[headers]]

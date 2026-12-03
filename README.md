@@ -57,7 +57,7 @@ With dependencies installed, run `npm run preview:offline` to generate `preview-
 
 **Appearance:** edit `.contact-panel` in `sass/_landing.scss`, the contact desk and form in `sass/_dialogs.scss`, and the `--mint`/text tokens in `sass/_base.scss`. No account or credential is required for styling.
 
-**Email to your inbox (no Netlify Pro):** Create a free [Formspree](https://formspree.io/) form for your receiving address. Set `FORMSPREE_FORM_ID` in Netlify’s build environment to the public ID after `/f/` and deploy this revision to production. **Let’s talk → Email intake → Send message** submits directly to Formspree. No mailbox password, Netlify Forms, or WhatsApp setup. See the [email setup and inbox test](docs/CONTACT-AGENT.md). Unconfigured and review builds stay in no-send preview mode.
+**Email to your inbox (no Netlify Pro):** The public Formspree ID is already set for production in [`netlify.toml`](netlify.toml); no dashboard variable is needed. After a production deploy, **Let’s talk → Email intake → Send message** submits directly to Formspree. Manage the receiving inbox in Formspree. See the [inbox test and how to change the form](docs/CONTACT-AGENT.md). Local and PR previews never send.
 
 **WhatsApp (optional, separate):** Leave `ENABLE_LIVE_INTAKE=false` for email-only use. If you want to forward calls or inbound Postmark mail later, deploy `netlify/functions/` and follow the optional agent steps in the same runbook. `GET /api/contact` configures only those legacy channels.
 

@@ -20,7 +20,8 @@
     padding: 8px 10px;
   }
   .project-grid {
-    gap: 16px;
+    --rail-gap: 16px;
+    grid-auto-columns: calc((100% - 2 * var(--rail-gap)) / 2.12);
   }
   .project-copy {
     padding: 15px;
@@ -86,25 +87,8 @@
   .work-section {
     padding-top: 28px;
   }
-  .project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .project-card,
-  .all-projects .project-card:nth-child(n + 4) {
-    grid-column: auto;
-  }
-  .all-projects .project-card:last-child {
-    grid-column: span 2;
-  }
-  .project-image,
-  .all-projects .project-card:nth-child(n + 4) .project-image {
+  .project-image {
     aspect-ratio: 1.94;
-  }
-  .all-projects .project-card:last-child .project-image {
-    aspect-ratio: 3;
-  }
-  .gallery-note > span:last-child {
-    display: none;
   }
   .section-intro {
     max-width: 245px;
@@ -293,16 +277,14 @@
     font-size: 34px;
   }
   .project-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    --rail-gap: 12px;
+    grid-auto-columns: calc(100% - 38px);
   }
-  .all-projects .project-card:last-child {
-    grid-column: auto;
-  }
-  .project-image,
-  .all-projects .project-card:nth-child(n + 4) .project-image,
-  .all-projects .project-card:last-child .project-image {
+  .project-image {
     aspect-ratio: 1.98;
+  }
+  .gallery-tools #gallery-help {
+    display: none;
   }
   .project-copy {
     padding: 16px 17px 18px;

@@ -11,6 +11,7 @@ test('native GitHub actions navigate in the current top-level tab rather than re
   for (const [where, path] of [
     ['.hero-actions a[href*="github"]', '/okwedavid'],
     ['#project-sage .project-source', '/okwedavid/sage'],
+    ['#project-terrapulse .project-source', '/okwedavid/terrapulse'],
     ['#case-repo', '/okwedavid/vision'],
   ]) {
     await page.goto('/');

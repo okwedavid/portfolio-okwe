@@ -7,12 +7,12 @@
     <title>Okwe David AI &amp; Full-Stack Engineer</title>
     <meta
       name="description"
-      content="Explore Okwe David’s engineering work: AI agent orchestration, computer vision pipelines, and full-stack products. Five projects, technical case studies, and ways to connect."
+      content="Explore Okwe David’s engineering work: AI agent orchestration, computer vision pipelines, and full-stack products. Six projects, technical case studies, and ways to connect."
     />
     <meta property="og:title" content="Okwe David — Engineering Portfolio" />
     <meta
       property="og:description"
-      content="From agent orchestration to real-time vision. Explore five engineering projects and the decisions behind them."
+      content="From flood mapping to real-time vision and agent orchestration. Explore six engineering projects and the decisions behind them."
     />
     <meta property="og:type" content="website" />
     <link rel="icon" href="./img/orbit-mark.svg" type="image/svg+xml" />
@@ -230,14 +230,97 @@
               <h2 id="work-title">Selected work<span class="mint">.</span></h2>
             </div>
             <div class="filters" aria-label="Filter projects" role="group">
-              <button data-filter="all" aria-pressed="true">All work <span>05</span></button
+              <button data-filter="all" aria-pressed="true">
+                All work <span id="project-total" aria-hidden="true">06</span></button
               ><button data-filter="ai" aria-pressed="false">AI systems</button
               ><button data-filter="fullstack" aria-pressed="false">Full-stack</button
               ><button data-filter="frontend" aria-pressed="false">Frontend</button>
             </div>
           </div>
-          <p id="work-count" class="sr-only" aria-live="polite">Showing all five projects.</p>
-          <div class="project-grid all-projects" id="project-grid">
+          <p id="work-count" class="sr-only" aria-live="polite">Showing all six projects.</p>
+          <div
+            class="project-grid"
+            id="project-grid"
+            role="region"
+            aria-label="Project gallery"
+            aria-describedby="gallery-help"
+            tabindex="0"
+          >
+            <article
+              class="project-card"
+              id="project-terrapulse"
+              data-categories="ai fullstack"
+              data-accent="terrapulse"
+            >
+              <a
+                class="project-open"
+                href="https://github.com/okwedavid/terrapulse"
+                aria-label="Explore TerraPulse case study"
+                target="_top"
+              >
+                <div class="project-image">
+                  <img
+                    src="./img/projects/terrapulse.webp"
+                    alt="A turquoise river branching through a layered topographic model"
+                    width="1000"
+                    height="563"
+                    loading="lazy"
+                  />
+                  <span class="specimen-index">PROJECT / 01</span>
+                  <div class="project-title">
+                    <h3>TerraPulse</h3>
+                    <svg class="icon"><use href="#i-ne" /></svg>
+                  </div>
+                </div>
+                <div class="project-copy">
+                  <span class="project-category"><i></i>Geospatial ML</span>
+                  <p class="project-desc">
+                    Maps flood-prone land in Nigeria and distinguishes it from water observed by
+                    radar.
+                  </p>
+                  <ul class="stack-tags" aria-label="Technologies">
+                    <li>Next.js</li>
+                    <li>FastAPI</li>
+                    <li>PyTorch</li>
+                  </ul>
+                </div>
+              </a>
+              <template class="case-detail"
+                ><dl class="case-notes">
+                  <div>
+                    <dt>The problem</dt>
+                    <dd>
+                      A flood-prone location can be dry today. People need to tell the difference
+                      between a long-term risk, a current observation, and a hypothetical storm.
+                      This is a planning tool, not a flood warning service.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>System design</dt>
+                    <dd>
+                      A Next.js map backed by FastAPI separates land susceptibility, current
+                      conditions, radar observations, and storm scenarios. XGBoost estimates
+                      susceptibility from terrain and land cover; a separate PyTorch U-Net
+                      identifies water in Sentinel-1 radar imagery.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Engineering decision</dt>
+                    <dd>
+                      Keep the source with each indicator and mark missing inputs as unavailable. On
+                      nine held-out image patches, the U-Net scored 0.550 intersection over union
+                      against radar-threshold labels, not field-confirmed floods.
+                    </dd>
+                  </div>
+                </dl>
+                <a
+                  class="text-link evidence-link"
+                  href="https://github.com/okwedavid/terrapulse/blob/main/artifacts/reports/segmentation_eval.json"
+                  rel="noopener noreferrer"
+                  target="_top"
+                  >Inspect the radar evaluation <svg class="icon"><use href="#i-ne" /></svg></a
+              ></template>
+            </article>
             <article
               class="project-card"
               id="project-agentfinance"
@@ -258,7 +341,7 @@
                     width="1000"
                     height="563"
                     loading="lazy"
-                  /><span class="specimen-index">PROJECT / 01</span>
+                  /><span class="specimen-index">PROJECT / 02</span>
                   <div class="project-title">
                     <h3>AgentFinance</h3>
                     <svg class="icon"><use href="#i-ne" /></svg>
@@ -330,7 +413,7 @@
                     width="1000"
                     height="563"
                     loading="lazy"
-                  /><span class="specimen-index">PROJECT / 02</span>
+                  /><span class="specimen-index">PROJECT / 03</span>
                   <div class="project-title">
                     <h3>SAGE</h3>
                     <svg class="icon"><use href="#i-ne" /></svg>
@@ -402,7 +485,7 @@
                     width="1000"
                     height="563"
                     loading="lazy"
-                  /><span class="specimen-index">PROJECT / 03</span>
+                  /><span class="specimen-index">PROJECT / 04</span>
                   <div class="project-title">
                     <h3>VisionOps</h3>
                     <svg class="icon"><use href="#i-ne" /></svg>
@@ -474,7 +557,7 @@
                     width="1000"
                     height="563"
                     loading="lazy"
-                  /><span class="specimen-index">PROJECT / 04</span>
+                  /><span class="specimen-index">PROJECT / 05</span>
                   <div class="project-title">
                     <h3>Sky Watch</h3>
                     <svg class="icon"><use href="#i-ne" /></svg>
@@ -546,7 +629,7 @@
                     width="1000"
                     height="563"
                     loading="lazy"
-                  /><span class="specimen-index">PROJECT / 05</span>
+                  /><span class="specimen-index">PROJECT / 06</span>
                   <div class="project-title">
                     <h3>Vision</h3>
                     <svg class="icon"><use href="#i-ne" /></svg>
@@ -597,13 +680,44 @@
               ></template>
             </article>
           </div>
-          <p class="gallery-note">
-            <span><i class="tiny-cross"></i>PROJECT ARCHIVE / 001–005</span
-            ><span
-              >Select a project to explore its case study
-              <svg class="icon"><use href="#i-ne" /></svg
-            ></span>
-          </p>
+          <div class="gallery-note">
+            <span
+              ><i class="tiny-cross" aria-hidden="true"></i>Project archive
+              <span id="project-range">06 entries</span></span
+            >
+            <div class="gallery-tools">
+              <span id="gallery-help"
+                >Scroll to explore<span class="sr-only"
+                  >. When the gallery is focused, use the left and right arrow keys.</span
+                ></span
+              >
+              <div
+                class="gallery-controls"
+                id="gallery-controls"
+                role="group"
+                aria-label="Browse projects"
+                hidden
+              >
+                <button
+                  type="button"
+                  id="project-prev"
+                  aria-controls="project-grid"
+                  aria-label="Previous project"
+                  disabled
+                >
+                  <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg>
+                </button>
+                <button
+                  type="button"
+                  id="project-next"
+                  aria-controls="project-grid"
+                  aria-label="Next project"
+                >
+                  <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
       <section class="expertise-section surface" id="expertise" aria-labelledby="expertise-title">

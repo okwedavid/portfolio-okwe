@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-test('five project cases have the intended repository, demo and architecture evidence', async ({
+test('six project cases have the intended repository, demo and architecture evidence', async ({
   page,
 }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Okwe David.');
   for (const [id, title, repo, demo] of [
+    ['terrapulse', 'TerraPulse', 'okwedavid/terrapulse', null],
     ['agentfinance', 'AgentFinance', 'okwedavid/agentfinance', 'https://agentfinance.onrender.com'],
     ['sage', 'SAGE', 'okwedavid/sage', 'https://sage-fx1l.onrender.com'],
     ['visionops', 'VisionOps', 'okwedavid/VisionOPs', 'https://visionops-uypi.onrender.com'],
@@ -34,9 +35,9 @@ test('role filters and expertise links work without trapping hidden projects', a
   await page.goto('/#projects');
   for (const [name, n] of [
     ['Frontend', 2],
-    ['AI systems', 3],
-    ['Full-stack', 4],
-    ['All work', 5],
+    ['AI systems', 4],
+    ['Full-stack', 5],
+    ['All work', 6],
   ]) {
     await page.getByRole('button', { name, exact: name !== 'All work' }).click();
     await expect(page.locator('.project-card:visible')).toHaveCount(n);
@@ -107,14 +108,18 @@ test('printable brief and source-only cards work without JavaScript', async ({ b
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:3000');
-  await expect(page.locator('.project-open')).toHaveCount(5);
+  await expect(page.locator('.project-open')).toHaveCount(6);
   await expect(page.locator('#project-vision a.project-open')).toHaveAttribute(
     'href',
     'https://github.com/okwedavid/vision',
   );
+  await expect(page.locator('#project-terrapulse .project-open')).toHaveAttribute(
+    'href',
+    'https://github.com/okwedavid/terrapulse',
+  );
   await page.getByRole('link', { name: 'Engineering brief', exact: true }).first().click();
   await expect(page).toHaveTitle(/Engineering brief/);
-  await expect(page.locator('.brief-projects article')).toHaveCount(5);
+  await expect(page.locator('.brief-projects article')).toHaveCount(6);
   await context.close();
 });
 

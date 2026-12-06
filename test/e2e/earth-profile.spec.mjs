@@ -96,5 +96,5 @@ test('the separate engineering brief has a screen backdrop but prints without it
   await expect(page.getByRole('button', { name: 'Resume orbital motion' })).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.universe')).toBeHidden();
-  await expect(page.locator('.brief-projects article')).toHaveCount(5);
+  await expect(page.locator('.brief-projects article')).toHaveCount(6);
 });

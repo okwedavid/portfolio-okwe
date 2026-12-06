@@ -1,6 +1,7 @@
 import { initGitHubLinks } from './github-links.js';
 import { initEarth } from './earth.js';
 import { initContact } from './contact.js';
+import { initProjectRail } from './project-rail.js';
 
 const $ = (selector) => document.querySelector(selector);
 const cards = [...document.querySelectorAll('.project-card')];
@@ -54,20 +55,7 @@ window.addEventListener(
   { passive: true },
 );
 navState();
-const filters = [...document.querySelectorAll('[data-filter]')];
-filters.forEach((button) =>
-  button.addEventListener('click', () => {
-    const filter = button.dataset.filter;
-    filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-    cards.forEach((card) => {
-      card.hidden = filter !== 'all' && !card.dataset.categories.split(' ').includes(filter);
-    });
-    $('#project-grid').classList.toggle('all-projects', filter === 'all');
-    const count = cards.filter((c) => !c.hidden).length;
-    $('#work-count').textContent =
-      `Showing ${count} ${count === 1 ? 'project' : 'projects'}: ${button.textContent.replace('05', '').trim()}.`;
-  }),
-);
+initProjectRail($('#project-grid'), cards);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   cards.forEach((card) => {

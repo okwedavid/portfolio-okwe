@@ -17,7 +17,14 @@ test('downloaded phone preview opens from a file without the gateway or any HTTP
     if (/^https?:/.test(request.url())) requests.push(request.url());
   });
   await page.goto(preview.href);
-  await expect(page.locator('.project-card')).toHaveCount(5);
+  await expect(page.locator('.project-card')).toHaveCount(6);
+  const cover = page.locator('#project-terrapulse img');
+  await expect(cover).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await cover.evaluate((img) => img.decode());
+  await page.getByRole('button', { name: 'Next project' }).click();
+  await expect
+    .poll(() => page.locator('#project-grid').evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
   await page.locator('#project-visionops .project-open').click();
   await expect(page.getByRole('dialog', { name: 'VisionOps', exact: true })).toBeVisible();
   await expect
@@ -30,7 +37,7 @@ test('downloaded phone preview opens from a file without the gateway or any HTTP
   await expect(page.locator('#email-form')).not.toHaveAttribute('action', /.+/);
   await page.getByRole('button', { name: 'Close contact desk' }).click();
   await page.getByRole('link', { name: 'Engineering brief', exact: true }).first().click();
-  await expect(page.locator('.brief-projects article:visible')).toHaveCount(5);
+  await expect(page.locator('.brief-projects article:visible')).toHaveCount(6);
   await expect(page.locator('#earth-canvas')).toHaveCount(1);
   const pin = page.locator('img.base-portrait');
   await pin.evaluate((img) => img.decode());

@@ -6,16 +6,16 @@
 
 ## Scope and limits
 
-I inspected this checkout and public repository metadata, source files, package manifests, and architecture/testing documents for the five supplied projects. This is not a penetration test, a code review of every line of those repositories, or verification of their production performance. I did not run their test suites or change those repositories. The Render URLs are the ones supplied for this portfolio, not independently verified uptime claims. The existing hosted portfolio was not deployed over or compared pixel-for-pixel with this older checkout.
+I inspected this checkout and public repository metadata, source files, package manifests, and architecture/testing documents for the original five projects; TerraPulse was reviewed separately when it was added. This is not a penetration test, a code review of every line of those repositories, or verification of their production performance. I did not run their test suites or change those repositories. The Render URLs are the ones supplied for this portfolio, not independently verified uptime claims. The existing hosted portfolio was not deployed over or compared pixel-for-pixel with this older checkout.
 
 ## Findings in the baseline → changes here
 
 | Why it matters | Before | Now |
 | --- | --- | --- |
 | First 10 seconds | “Okwe Dvaid,” only “Web Developer,” repeated generic service text. | Correct name, AI/full-stack positioning, location at country level, remote availability, direct project and GitHub links. |
-| Technical credibility | No actual projects, repositories, system decisions, or evidence. | Five case studies with problem, system design, trade-off, stack, and links to implementation evidence. Real source names are preserved; Vision has no invented demo. |
+| Technical credibility | No actual projects, repositories, system decisions, or evidence. | Six case studies with problem, system design, trade-off, stack, and links to implementation evidence. Vision and TerraPulse have source links rather than invented demos. |
 | Recruiter navigation | Placeholder nav/social links, an empty subscribe action, and repeated “Read More.” | Four named sections, a short engineering brief, role filters, accessible project dialogs, and an explicit contact desk. No newsletter pretending to send. |
-| Mobile and accessibility | Hero text positioned absolutely, fixed card widths, a floated photo, and drastic font-size reductions. | Responsive grid, normal-flow text, skip link, keyboard focus, Escape/return-focus dialogs, no scroll capture by the globe, reduced-motion and no-WebGL fallbacks. |
+| Mobile and accessibility | Hero text positioned absolutely, fixed card widths, a floated photo, and drastic font-size reductions. | Responsive horizontal project gallery, normal-flow text, skip link, keyboard focus, Escape/return-focus dialogs, no scroll capture by the globe, reduced-motion and no-WebGL fallbacks. |
 | Evidence handoff | A recruiter had no concise artifact to take to a hiring panel. | Printable one-page engineering brief with clickable source, evidence, and demo links. It is a project profile, **not** a fabricated employment résumé. |
 | Build and operations | Deprecated native Sass, multiple generated stylesheets, and `live-server` referenced without a declared dependency. | HTML/Sass/Parcel retained; Dart Sass, lockfile, documented commands, local checks and an opt-in CI recipe, production-only static output, and a same-origin preview. |
 | Contact credibility | Email input gave no reliable delivery path. | Verified provider webhooks, private single-recipient WhatsApp handoff, persistent duplicate receipts, opt-in live setup, and a visibly local no-send preview. |
@@ -32,6 +32,7 @@ I inspected this checkout and public repository metadata, source files, package 
 
 These links pin the reviewed revisions. The public case-study links follow the projects’ current branches.
 
+- **[TerraPulse](https://github.com/okwedavid/terrapulse/tree/4d9347224389af161a54dab50e2ddce2ad77b5a1):** the [architecture](https://github.com/okwedavid/terrapulse/blob/4d9347224389af161a54dab50e2ddce2ad77b5a1/docs/ARCHITECTURE.md) keeps flood susceptibility, current conditions, observed water and hypothetical storms separate. The [segmentation report](https://github.com/okwedavid/terrapulse/blob/4d9347224389af161a54dab50e2ddce2ad77b5a1/artifacts/reports/segmentation_eval.json) reports U-Net IoU 0.5501 on nine held-out patches against radar-threshold labels, not human-surveyed floods. No live demo URL was supplied.
 - **[AgentFinance](https://github.com/okwedavid/agentfinance/tree/2fceb16bcbed8152e41e77e147451fff21354987):** frontend/backend manifests, worker/coordinator layout, and [compute/revenue design](https://github.com/okwedavid/agentfinance/blob/2fceb16bcbed8152e41e77e147451fff21354987/PHASE4_COMPUTE_REVENUE_ARCHITECTURE.md). Do not market a job estimate or simulated reward as realized revenue.
 - **[SAGE](https://github.com/okwedavid/sage/tree/7658d61bf3b25c404c3560031c51f51654ad5dc8):** README architecture, provider gateway, [testing guide](https://github.com/okwedavid/sage/blob/7658d61bf3b25c404c3560031c51f51654ad5dc8/backend/TESTING.md). Do not turn repository-reported coverage into independently verified model quality.
 - **[VisionOps](https://github.com/okwedavid/VisionOPs/tree/cae5e03670e75c874a3f58e628ce8de91589bf54):** README’s ingest/detect/track/zone/event pipeline, API boundaries and [test strategy](https://github.com/okwedavid/VisionOPs/blob/cae5e03670e75c874a3f58e628ce8de91589bf54/docs/TESTING.md). A no-hardware fixture is a reproducibility strength, not proof of real-camera accuracy.
@@ -49,7 +50,7 @@ These links pin the reviewed revisions. The public case-study links follow the p
 ## Checks for this portfolio
 
 - Production Parcel build and Node tests of voice signatures, email authentication, silent calls, model failure, HTML-to-text, destination isolation, template/session behavior, duplicate claims and delivery failure paths.
-- Playwright exercises all five case studies, four demos/one source-only case, role filters, contact draft/edit/reset, mobile navigation, focus restoration, reduced motion and no-JS source access.
+- Playwright exercises all six case studies, four demo links/two source-only cases, horizontal scrolling and role filters, contact draft/edit/reset, mobile navigation, focus restoration, reduced motion and no-JS source access.
 - Browser inspection at desktop, laptop, tablet and phone sizes; the Earth shader loaded, and the narrower layouts did not produce horizontal overflow. The print stylesheet produced a single A4 page in the Chromium preview.
 - Automated axe checks on the landing page, project dialog, contact dialog and engineering brief found no violations in the tested WCAG 2 A/AA, WCAG 2.1 AA and best-practice rules. This is not a claim of a full manual accessibility certification.
 - **Not tested live:** Formspree inbox delivery, receiving a PSTN call, Postmark forwarding, paid model calls, Meta template approval, final WhatsApp delivery, or the remote demo runtimes. Those need configured accounts or external service access.

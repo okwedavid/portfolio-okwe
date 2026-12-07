@@ -50,7 +50,7 @@ These links pin the reviewed revisions. The public case-study links follow the p
 ## Checks for this portfolio
 
 - Production Parcel build and Node tests of voice signatures, email authentication, silent calls, model failure, HTML-to-text, destination isolation, template/session behavior, duplicate claims and delivery failure paths.
-- Playwright exercises all six case studies, four demo links/two source-only cases, horizontal scrolling and role filters, contact draft/edit/reset, mobile navigation, focus restoration, reduced motion and no-JS source access.
+- Playwright exercises all six case studies, four demo links/two source-only cases, a bidirectional gallery loop with touch, horizontal wheel, buttons, keyboard and role filters, contact draft/edit/reset, mobile navigation, focus restoration, reduced motion and no-JS source access.
 - Browser inspection at desktop, laptop, tablet and phone sizes; the Earth shader loaded, and the narrower layouts did not produce horizontal overflow. The print stylesheet produced a single A4 page in the Chromium preview.
 - Automated axe checks on the landing page, project dialog, contact dialog and engineering brief found no violations in the tested WCAG 2 A/AA, WCAG 2.1 AA and best-practice rules. This is not a claim of a full manual accessibility certification.
 - **Not tested live:** Formspree inbox delivery, receiving a PSTN call, Postmark forwarding, paid model calls, Meta template approval, final WhatsApp delivery, or the remote demo runtimes. Those need configured accounts or external service access.

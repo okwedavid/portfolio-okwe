@@ -21,10 +21,10 @@ test('downloaded phone preview opens from a file without the gateway or any HTTP
   const cover = page.locator('#project-terrapulse img');
   await expect(cover).toHaveAttribute('src', /^data:image\/webp;base64,/);
   await cover.evaluate((img) => img.decode());
+  await page.getByRole('button', { name: 'Previous project' }).click();
+  await expect(page.locator('#project-range')).toHaveText('06 / 06');
   await page.getByRole('button', { name: 'Next project' }).click();
-  await expect
-    .poll(() => page.locator('#project-grid').evaluate((el) => el.scrollLeft))
-    .toBeGreaterThan(0);
+  await expect(page.locator('#project-range')).toHaveText('01 / 06');
   await page.locator('#project-visionops .project-open').click();
   await expect(page.getByRole('dialog', { name: 'VisionOps', exact: true })).toBeVisible();
   await expect

@@ -276,6 +276,29 @@
   scrollbar-width: thin;
   scrollbar-color: #658775 #1c2924;
 }
+// Only the enhanced, overflowing screen gallery loops. Print and no-JS keep the authored order.
+@media screen {
+  .project-grid[data-looping] {
+    grid-auto-columns: var(--loop-width);
+    overflow-anchor: none;
+    scroll-snap-type: none;
+    // A finite scrollbar thumb would jump at each invisible lap reset. Arrows stay available.
+    scrollbar-width: none;
+  }
+  .project-grid[data-looping]::-webkit-scrollbar {
+    display: none;
+  }
+  .project-grid[data-looping] > .project-card {
+    grid-row: 1;
+    grid-column: var(--loop-slot, auto);
+  }
+  .project-grid[data-looping]::after {
+    content: '';
+    grid-row: 1;
+    grid-column: var(--loop-end);
+    pointer-events: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .project-grid {
     scroll-behavior: smooth;

@@ -132,6 +132,7 @@ test.describe('touch input', () => {
     browserName,
   }) => {
     test.skip(browserName !== 'chromium', 'Uses Chromium native touch input');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/#projects');
     const rail = page.locator('#project-grid');
     await rail.press('End');
@@ -146,6 +147,7 @@ test.describe('touch input', () => {
     await touch('touchStart', start);
     for (const dx of [25, 50, 80, 115, 150]) await touch('touchMove', start - dx);
     await expectSeam(rail); // Before lifting the finger, not a jump after touchend.
+    await expect(rail).toHaveAttribute('data-edge-flow', 'forward');
     await touch('touchEnd');
     expect(await page.evaluate(() => scrollY)).toBe(pageY);
     await expect(page.locator('dialog[open]')).toHaveCount(0);

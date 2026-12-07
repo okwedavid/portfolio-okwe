@@ -48,3 +48,20 @@ test('downloaded phone preview opens from a file without the gateway or any HTTP
   await expect(page.locator('#offline-site')).toBeVisible();
   expect(requests).toEqual([]);
 });
+
+test('the offline gallery can assemble and scatter its embedded covers without fetching assets', async ({
+  page,
+}) => {
+  const requests = [];
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url())) requests.push(r.url());
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(preview.href + '#projects');
+  const rail = page.getByRole('region', { name: 'Project gallery' });
+  await rail.press('ArrowLeft');
+  await expect(rail).toHaveAttribute('data-edge-flow', 'backward');
+  await expect(page.locator('.project-particles canvas').first()).toBeVisible();
+  await expect(page.locator('#project-range')).toHaveText('06 / 06');
+  expect(requests).toEqual([]);
+});

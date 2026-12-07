@@ -299,6 +299,42 @@
     pointer-events: none;
   }
 }
+// Only the lips of the scrolling viewport break up. The central gradient stays fully opaque.
+// The two outer layers use opposite halves of the same small, dithered alpha tile.
+.project-particles {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .project-grid[data-edge-flow] {
+    --grain-edges:
+      var(--grain-tile) left top / calc(2 * var(--grain-band)) var(--grain-repeat) repeat-y,
+      linear-gradient(black, black) center / calc(100% - 2 * var(--grain-band) + 1px) 100% no-repeat,
+      var(--grain-tile) right top / calc(2 * var(--grain-band)) var(--grain-repeat) repeat-y;
+    -webkit-mask: var(--grain-edges);
+    mask: var(--grain-edges);
+  }
+  .project-grid[data-edge-flow]:focus-visible {
+    outline-offset: -2px; // Keep the keyboard focus indicator inside the masked surface.
+  }
+  .project-particles:not([hidden]) {
+    display: block;
+    position: relative;
+    z-index: 2;
+    height: 0;
+    pointer-events: none;
+  }
+  .project-particles canvas {
+    position: absolute;
+    top: calc(-1 * var(--dust-bleed));
+    left: calc(-1 * var(--dust-bleed));
+    width: var(--dust-width);
+    height: var(--dust-height);
+  }
+  .project-particles canvas:last-child {
+    right: calc(-1 * var(--dust-bleed));
+    left: auto;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .project-grid {
     scroll-behavior: smooth;

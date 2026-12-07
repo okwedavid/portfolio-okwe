@@ -1,3 +1,5 @@
+import { projectParticles } from './project-particles.js';
+
 const mod = (value, count) => ((value % count) + count) % count;
 const pad = (n) => String(n).padStart(2, '0');
 const span = (first, last) => (first === last ? pad(first) : `${pad(first)}–${pad(last)}`);
@@ -12,6 +14,8 @@ export function initProjectRail(rail, cards) {
     range = $('project-range');
   const filters = [...document.querySelectorAll('[data-filter]')];
   const print = matchMedia('print');
+  const particles = projectParticles(rail);
+  let previousLeft = 0;
   let shown = cards,
     width = 0,
     cardWidth = 0,
@@ -49,6 +53,7 @@ export function initProjectRail(rail, cards) {
   function sync(settled = false) {
     if (!period || print.matches || !rail.clientWidth) return;
     const left = rail.scrollLeft;
+    const delta = left - previousLeft; // Real travel only, not the virtual lap shift below.
     if (settled || (target !== null && Math.abs(left - target) <= 1)) target = null;
     const laps = Math.trunc(left / period - middleLap);
     // Rebase by whole laps at rest, or before an unusually long gesture reaches a real edge.
@@ -61,11 +66,14 @@ export function initProjectRail(rail, cards) {
         rail.scrollTo({ left: target });
       }
     }
-    paint(rail.scrollLeft);
+    previousLeft = rail.scrollLeft;
+    paint(previousLeft);
+    if (delta) particles.move(delta, previousLeft, shown, cardWidth, stride);
   }
 
   function layout(reset = false) {
     if (print.matches || (!reset && width === rail.clientWidth)) return;
+    particles.reset();
     width = rail.clientWidth;
     if (!width) return; // Offline brief is open; measure again when the portfolio is visible.
     target = null;
@@ -93,7 +101,8 @@ export function initProjectRail(rail, cards) {
     stride = cardWidth + gap;
     period = stride * count;
     rail.scrollTo({ left: middleLap * period + position * stride, behavior: 'instant' });
-    paint(rail.scrollLeft);
+    previousLeft = rail.scrollLeft;
+    paint(previousLeft);
   }
 
   function navigate(action) {
